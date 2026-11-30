@@ -1,6 +1,6 @@
 ---
 title: Classe de document pour la *Revue économique*
-author: © 2024-2025 Sébastien Mengin -- www.edilibre.net
+author: © 2024-2026 Sébastien Mengin -- www.edilibre.net
 lang: fr-FR
 ---
 
@@ -8,7 +8,7 @@ lang: fr-FR
 Ce projet fournit une classe de document LaTeX personnalisée pour la *Revue économique*. Cette classe permet de formater les articles selon les directives de la revue.
 
 # Installation
-Téléchargez les fichiers déposés à l'adresse : <https://sdrive.cnrs.fr/s/G7tGSSoWT6yyLts>
+Téléchargez les fichiers déposés à l'adresse : <https://sdrive.cnrs.fr/s/2LfxeNt5HDgJf7s>
 
 Ce dossier contient :
 - Le fichier de classe de document

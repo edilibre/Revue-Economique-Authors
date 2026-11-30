@@ -14,15 +14,13 @@
 
 % Packages linguistiques
 \RequirePackage[english,french]{babel}
-\frenchsetup{og=«,fg=»}
+% \frenchsetup{og=«,fg=»}
 \RequirePackage{lettrine}
 % Packages supplémentaires
+\RequirePackage[mode=build]{standalone} % Pour créer des documents autonomes
 \RequirePackage{changes} % Pour le suivi des modifications et les commentaires éditoriaux
-\RequirePackage{graphicx} % Pour la gestion des images
-\RequirePackage{float} 
-\RequirePackage{pdfpages} % Pour l'insertion de pages PDF
-\RequirePackage{pdflscape} % Pour la gestion des pages en mode paysage
-\RequirePackage[absolute,overlay]{textpos} 
+\RequirePackage{graphicx, pdfpages} % Pour la gestion des images
+\RequirePackage[absolute,overlay]{textpos}
 
 \setlength{\TPHorizModule}{1mm}  % Définit l'unité de mesure horizontale (ici en millimètres)
 \setlength{\TPVertModule}{1mm}   % Définit l'unité de mesure verticale (ici en millimètres)
@@ -32,7 +30,7 @@
 \iflanguage{english}{}{%
     \def\frenchtablename{Tableau}
 }
-\captionsetup{textfont=it, aboveskip=15pt, skip=3pt, justification=centering, labelsep=endash, position=above}
+\captionsetup{textfont=it, aboveskip=15pt, skip=3pt, justification=centering, singlelinecheck=false,labelsep=endash, position=above}
 \usepackage{subcaption} % Pour la gestion des figures contenant des sous-figures
 \RequirePackage{pdflscape,afterpage} % Pour la gestion des pages en mode paysage
 \RequirePackage{xcolor} % Pour la gestion des couleurs
@@ -96,20 +94,23 @@
 \RequirePackage{array,colortbl} % Pour la personnalisation des colonnes de tableau
 \RequirePackage{tabularx} % Pour la gestion des tableaux à largeur fixe
 \RequirePackage{booktabs} % Pour des lignes horizontales de meilleure qualité
-\RequirePackage{tabularray} % tableaux en LaTeX3
+\RequirePackage{tabularray, tblr-extras} % tableaux en LaTeX3
 \DefTblrTemplate{caption-sep}{default}{\enskip--\enskip} % harmoniser les légendes de tableaux
 \DefTblrTemplate{contfoot-text}{default}{\iflanguage{english}{Continued on next page}{(Suite page suivante)}}
 \DefTblrTemplate{conthead-text}{default}{\iflanguage{english}{(Continued)}{(Suite)}}
 \UseTblrLibrary{amsmath}
 \UseTblrLibrary{booktabs}
 \UseTblrLibrary{siunitx}
+\UseTblrLibrary{caption}
 
 \RequirePackage{threeparttable} % pour englober les tableaux dans un environnement spécifique
-\RequirePackage{longtable,calc}
+\RequirePackage{longtable,calc,rotating} % Pour faire pivoter les tableaux
 \RequirePackage{multirow} % Pour fusionner des cellules sur plusieurs lignes
 % Packages supplémentaires pour la saisie avancée des mathématiques
 \RequirePackage{amsmath} % Pour les fonctionnalités mathématiques avancées
-\counterwithout{equation}{chapter} % Numérotation des équations sans le numéro de chapitre
+\RequirePackage{empheq} % Pour encadrer des équations
+\counterwithout{equation}{chapter} % Numérotation des équations sans le numéro de chapitre et remise à zéro à chaque chapitre
+\AtBeginEnvironment{Article}{\setcounter{equation}{0}}
 \RequirePackage{amssymb} % Pour les symboles mathématiques supplémentaires
 \RequirePackage{amsthm} % Pour les théorèmes et les preuves
 \addto\captionsenglish{%
@@ -145,10 +146,11 @@
 \tcbuselibrary{skins, breakable} % Charger les bibliothèques nécessaires
 
 
-\usepackage[protrusion=true,expansion=true]{microtype} % Pour améliorer le gris typographique des lignes
+\RequirePackage[protrusion=true,expansion=true]{microtype} % Pour améliorer le gris typographique des lignes
 \setsansfont{Arial} % Définit la police sans empattement comme Arial
 \RequirePackage{soul}
 % Packages supplémentaires pour la gestion des en-têtes de pages
+\RequirePackage{lastpage} % Pour obtenir le numéro de la dernière page
 \RequirePackage{fancyhdr} % Pour la personnalisation des en-têtes et pieds de page
 \pagestyle{fancy} % Utilise le style fancy pour les en-têtes et pieds de page
 \fancyhf{} % Efface les en-têtes et pieds de page existants
@@ -169,7 +171,7 @@
     \fancyhead[RO]{\def\\{,\space}\footnotesize\itshape\titrecourantauteur}
     \fancyhead[LE]{\footnotesize\itshape\titrecourantarticle}
     \fancyfoot[RO,LE]{\thepage} % Numérotation des pages en chiffres arabes
-    \fancyfoot[RE,LO]{\scriptsize\itshape Revue économique -- vol. \volumetitrecourant, \no \numerotitrecourant, \lowercase{\moisanneetitrecourant}, p. \pageref{debutarticle-\thenumeroarticle}-\pageref{finarticle-\thenumeroarticle}}
+    \fancyfoot[RE,LO]{\scriptsize\itshape Revue économique -- vol. \volumetitrecourant, \no \numerotitrecourant, \lowercase{\moisanneetitrecourant}, p. \pageref{debutarticle-\thenumeroarticle}-\pageref{LastPage}}
 }
 % Les sections sont numérotées jusqu'au niveau 2
 \setcounter{secnumdepth}{2}
@@ -204,7 +206,9 @@
 \RequirePackage{xkeyval} % Pour la gestion des clés
 
 % Packages pour la gestion des liens 
-\RequirePackage[breaklinks]{hyperref}
+% \usepackage{xurl}
+\PassOptionsToPackage{hyphens}{url}\RequirePackage{hyperref}
+\urlstyle{same}
 \if@ecran
   \hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
 \else
@@ -227,12 +231,14 @@
   doi=false,
   autolang=other, 
   isbn=false, 
-  url=false, 
+  url=true, 
   eprint=false,
+  urldate=long,
   maxcitenames=3, % Maximum 3 auteurs dans les citations
-  mincitenames=3, % Utiliser "et al." au-delà de 3 auteurs
-  maxbibnames=3,  % Maximum 3 auteurs dans la bibliographie
-  minbibnames=3   % Utiliser "et al." au-delà de 3 auteurs dans la bibliographie
+  mincitenames=1, % Utiliser "et al." au-delà de 3 auteurs
+  maxbibnames=5,  % Maximum 5 auteurs dans la bibliographie
+  minbibnames=1,   % Si plus de 5 auteurs, utiliser "et al." après le premier auteur dans la bibliographie
+  uniquelist=false
 ]{biblatex}
 \DeclareInnerCiteDelims{parencite}{[}{]}
 \DeclareInnerCiteDelims{textcite}{[}{]}
@@ -291,8 +297,8 @@
 }
 
 % Configuration pour l'ordre des auteurs
-\DeclareNameAlias{sortname}{last-first}
-\DeclareNameAlias{default}{last-first}
+\DeclareNameAlias{sortname}{family-given}
+\DeclareNameAlias{default}{family-given}
 
 % TODO : On définit la langue des biblios selon la langue des articles
 % \DeclareSourcemap{%
@@ -358,7 +364,7 @@
 
 % Configuration spécifique pour les articles en français 
 \DefineBibliographyExtras{french}{% 
-\DeclareNameAlias{default}{last-first} 
+\DeclareNameAlias{default}{family-given} 
 \renewcommand*{\revsdnamepunct}{} % Supprimer la virgule entre le nom et le prénom 
 }
 
@@ -688,6 +694,8 @@
 \AtBeginEnvironment{longtable}{\tabletextsize}
 \AtBeginEnvironment{tblr}{\tabletextsize}
 \AtBeginEnvironment{longtblr}{\tabletextsize}
+\AtBeginEnvironment{talltblr}{\tabletextsize}
+
 \SetTblrStyle{caption-text}{font = \normalsize\itshape}
 \SetTblrStyle{caption-tag}{font = \normalsize\scshape}
 \newcolumntype{D}[1]{>{\raggedleft\arraybackslash}p{#1}}
@@ -720,7 +728,10 @@
     \end{minipage}\par\medskip%
 }
 
+
+
 % environnement résultat
+\newcommand{\resultname}{\iflanguage{english}{Result}{Résultat}}
 \newcounter{resultat}[chapter] % Définir le compteur "resultat" et le réinitialiser à chaque nouveau chapitre
 \newsavebox{\RE@resultatbox}
 \newenvironment{resultat}
@@ -728,7 +739,7 @@
    \par\vspace{\baselineskip}\noindent%
    \begin{lrbox}{\RE@resultatbox}%
    \hspace*{2.5mm}\begin{minipage}{\dimexpr\linewidth-2mm\relax}%
-   \textsc{Résultat \theresultat.}\quad}
+   \textsc{\resultname{} \theresultat.}\quad}
   {\end{minipage}%
    \end{lrbox}%
    \noindent%
@@ -736,6 +747,7 @@
    \usebox{\RE@resultatbox}\par\medskip}
 
 % Environnement Lemme, clone de l'environnement Resultat 
+\newcommand{\lemmename}{\iflanguage{french}{Lemme}{Lemma}}
 \newcounter{lemme}[chapter] % Définir le compteur "lemme" et le réinitialiser à chaque nouveau chapitre
 \newsavebox{\RE@lemmebox}
 \newenvironment{lemme}
@@ -743,7 +755,7 @@
     \par\vspace{\baselineskip}\noindent%
    \begin{lrbox}{\RE@lemmebox}%
    \hspace*{2.5mm}\begin{minipage}{\dimexpr\linewidth-2mm\relax}%
-   \textbf{Lemme \thelemme.}\quad}
+   \textbf{\lemmename{} \thelemme.}\quad}
   {\end{minipage}%
    \end{lrbox}%
    \noindent%
@@ -777,6 +789,7 @@
   }
 
 \newcounter{hypo}
+\newcommand{\hyponame}{\iflanguage{english}{Hypothesis}{Hypothèse}}
 \newenvironment{hypo}
   {%
     \refstepcounter{hypo}%
@@ -793,7 +806,7 @@
       overlay={%
         \draw[line width=1pt] ([yshift=2.5mm]frame.south west) -- ([yshift=-2.5mm]frame.north west); % Filet vertical à gauche
       },
-      before upper={\textsc{Hypothèse \thehypo.}\quad\itshape}, % Mise en forme du titre
+      before upper={\textsc{\hyponame{} \thehypo.}\quad\itshape}, % Mise en forme du titre
     ]
   }
   {%
@@ -802,16 +815,119 @@
   }
 
 \newcounter{demo}
+\newcommand{\demoname}{\iflanguage{english}{Demonstration}{Démonstration}}
 \newenvironment{demonstration}
   {%
     \refstepcounter{demo}%
     \par%
-    \textbf{\textit{Démonstration \theproposition.}}\quad % Mise en forme du titre
+    \textbf{\textit{\demoname.}}\quad % Mise en forme du titre
   }
   {%
-    \hfill \blacksquare \par\medskip%
+    \hfill \blacksquare\par\vspace{0.4pt}%
   }
 
+\newcounter{definition}[chapter] % Définir le compteur "definition" et le réinitialiser à chaque nouveau chapitre
+\newcommand{\definitionname}{\iflanguage{english}{Definition}{Définition}}
+\newenvironment{definition}
+  {%
+    \refstepcounter{definition}%
+    \par%
+    \begin{tcolorbox}[
+      enhanced, % Activer les fonctionnalités avancées
+      breakable, % Permettre la rupture de la boîte sur plusieurs pages
+      colback=white, % Fond blanc
+      colframe=white, % Pas de bordure visible
+      boxrule=0pt, % Pas de bordure
+      left=2.5mm,
+      right=0mm, 
+      beforeafter skip=1mm,
+      overlay={%
+        \draw[line width=1pt] ([yshift=2.5mm]frame.south west) -- ([yshift=-2.5mm]frame.north west); % Filet vertical à gauche
+      },
+      before upper={\textsc{\definitionname{} \thedefinition.}\quad\itshape}, % Mise en forme du titre
+    ]
+  }
+  {%
+    \end{tcolorbox}%
+    \par%
+  }
+
+\newcounter{remarque}[chapter] % Définir le compteur "remarque" et le réinitialiser à chaque nouveau chapitre
+\newcommand{\remarkname}{\iflanguage{english}{Remark}{Remarque}}
+\newenvironment{remarque}
+  {%
+    \refstepcounter{remarque}%
+    \par%
+    \begin{tcolorbox}[
+      enhanced, % Activer les fonctionnalités avancées
+      breakable, % Permettre la rupture de la boîte sur plusieurs pages
+      colback=white, % Fond blanc
+      colframe=white, % Pas de bordure visible
+      boxrule=0pt, % Pas de bordure
+      left=2.5mm,
+      right=0mm, 
+      beforeafter skip=1mm,
+      overlay={%
+        \draw[line width=1pt] ([yshift=2.5mm]frame.south west) -- ([yshift=-2.5mm]frame.north west); % Filet vertical à gauche
+      },
+      before upper={\textsc{\remarkname{} \theremarque.}\quad\itshape}, % Mise en forme du titre
+    ]
+  }
+  {%
+    \end{tcolorbox}%
+    \par%
+  }
+\newcommand{\assumptionname}{\iflanguage{english}{Assumption}{Hypothèse}}
+\newcounter{assumption}[chapter] % Définir le compteur "assumption" et le réinitialiser à chaque nouveau chapitre
+\newenvironment{assumption}
+  {%
+    \refstepcounter{assumption}%
+    \par%
+    \begin{tcolorbox}[
+      enhanced, % Activer les fonctionnalités avancées
+      breakable, % Permettre la rupture de la boîte sur plusieurs pages
+      colback=white, % Fond blanc
+      colframe=white, % Pas de bordure visible
+      boxrule=0pt, % Pas de bordure
+      left=2.5mm,
+      right=0mm, 
+      beforeafter skip=1mm,
+      overlay={%
+        \draw[line width=1pt] ([yshift=2.5mm]frame.south west) -- ([yshift=-2.5mm]frame.north west); % Filet vertical à gauche
+      },
+      before upper={\textsc{\assumptionname{} \theassumption.}\quad\itshape}, % Mise en forme du titre
+    ]
+  }
+  {%
+    \end{tcolorbox}%
+    \par%
+  }
+
+\newcommand{\theoremname}{\iflanguage{english}{Theorem}{Théorème}}
+\newcounter{theoreme}[chapter] % Définir le compteur "theoreme" et le réinitialiser à chaque nouveau chapitre
+\newenvironment{theoreme}
+  {%
+    \refstepcounter{theoreme}%
+    \par%
+    \begin{tcolorbox}[
+      enhanced, % Activer les fonctionnalités avancées
+      breakable, % Permettre la rupture de la boîte sur plusieurs pages
+      colback=white, % Fond blanc
+      colframe=white, % Pas de bordure visible
+      boxrule=0pt, % Pas de bordure
+      left=2.5mm,
+      right=0mm, 
+      beforeafter skip=1mm,
+      overlay={%
+        \draw[line width=1pt] ([yshift=2.5mm]frame.south west) -- ([yshift=-2.5mm]frame.north west); % Filet vertical à gauche
+      },
+      before upper={\textsc{\theoremname{} \thetheoreme.}\quad\itshape}, % Mise en forme du titre
+    ]
+  }
+  {%
+    \end{tcolorbox}%
+    \par%
+  }
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -840,3 +956,34 @@
 
 \newcommand{\remerciements}[1]{\extrafootertext{Remerciements : #1}}
 \newcommand{\remerciementsENG}[1]{\extrafootertext{\selectlanguage{english}Acknowledgements : #1}}
+\newcommand{\dataset}[1]{\extrafootertext{%
+    \iflanguage{french}%
+         {Vous pouvez retrouver cet article en ligne à l'adresse suivante : #1. Le dossier de réplication se trouve sous l'onglet « Contenus externes ».}%
+        {This article can be found online at the following address: #1. The replication package is available in tab « Contenus externes ».}%
+    }
+}
+\newcommand{\decofin}[1]{\extrafootertext{Declaration of interest: #1}}
+
+\newcommand{\anxonline}[1]{\extrafootertext{%
+    \iflanguage{french}%
+        {Cet article comporte une annexe en ligne consultable depuis la page de l'article sur \textit{Cairn.info} : #1.}%
+        {An online appendix is available for this article. You can access it from \textit{Cairn.info}: #1.}%
+    }
+}
+
+\newcommand{\UseofAI}[1]{\extrafootertext{%
+    \iflanguage{french}%
+        {Déclaration sur l'usage de l'IA : #1}
+        {AI Usage Declaration: #1}
+    }
+}
+
+% commande \dataset ici
+% \newcommand{\dataset}[1]{%
+%     \par\vspace{1.5cm}%
+%     \noindent\fbox{\rule{0pt}{8mm}\hspace{5mm}\parbox{\linewidth-1cm}{%
+%         \iflanguage{french}%
+%         {Un dossier contenant les données de réplication de cet article se trouve à l’adresse suivante : #1.}%
+%         {A file containing the replication data for this article can be found at the following address: #1.}%
+%     }\hspace{5mm}\null\rule[-6mm]{0pt}{0mm}}%
+% }
