@@ -14,7 +14,7 @@
 
 % Packages linguistiques
 \RequirePackage[english,french]{babel}
-% \frenchsetup{og=«,fg=»}
+\frenchsetup{og=«,fg=»}
 \RequirePackage{lettrine}
 % Packages supplémentaires
 \RequirePackage[mode=build]{standalone} % Pour créer des documents autonomes
@@ -30,7 +30,7 @@
 \iflanguage{english}{}{%
     \def\frenchtablename{Tableau}
 }
-\captionsetup{textfont=it, aboveskip=15pt, skip=3pt, justification=centering, singlelinecheck=false,labelsep=endash, position=above}
+\captionsetup{textfont=it, aboveskip=15pt, skip=3pt, justification=centering, labelsep=endash, position=above}
 \usepackage{subcaption} % Pour la gestion des figures contenant des sous-figures
 \RequirePackage{pdflscape,afterpage} % Pour la gestion des pages en mode paysage
 \RequirePackage{xcolor} % Pour la gestion des couleurs
@@ -94,14 +94,14 @@
 \RequirePackage{array,colortbl} % Pour la personnalisation des colonnes de tableau
 \RequirePackage{tabularx} % Pour la gestion des tableaux à largeur fixe
 \RequirePackage{booktabs} % Pour des lignes horizontales de meilleure qualité
-\RequirePackage{tabularray, tblr-extras} % tableaux en LaTeX3
+\RequirePackage{tabularray,tblr-extras} % tableaux en LaTeX3
+\UseTblrLibrary{caption}
 \DefTblrTemplate{caption-sep}{default}{\enskip--\enskip} % harmoniser les légendes de tableaux
 \DefTblrTemplate{contfoot-text}{default}{\iflanguage{english}{Continued on next page}{(Suite page suivante)}}
 \DefTblrTemplate{conthead-text}{default}{\iflanguage{english}{(Continued)}{(Suite)}}
 \UseTblrLibrary{amsmath}
 \UseTblrLibrary{booktabs}
 \UseTblrLibrary{siunitx}
-\UseTblrLibrary{caption}
 
 \RequirePackage{threeparttable} % pour englober les tableaux dans un environnement spécifique
 \RequirePackage{longtable,calc,rotating} % Pour faire pivoter les tableaux
@@ -109,8 +109,7 @@
 % Packages supplémentaires pour la saisie avancée des mathématiques
 \RequirePackage{amsmath} % Pour les fonctionnalités mathématiques avancées
 \RequirePackage{empheq} % Pour encadrer des équations
-\counterwithout{equation}{chapter} % Numérotation des équations sans le numéro de chapitre et remise à zéro à chaque chapitre
-\AtBeginEnvironment{Article}{\setcounter{equation}{0}}
+\counterwithout{equation}{chapter} % Numérotation des équations sans le numéro de chapitre
 \RequirePackage{amssymb} % Pour les symboles mathématiques supplémentaires
 \RequirePackage{amsthm} % Pour les théorèmes et les preuves
 \addto\captionsenglish{%
@@ -150,7 +149,6 @@
 \setsansfont{Arial} % Définit la police sans empattement comme Arial
 \RequirePackage{soul}
 % Packages supplémentaires pour la gestion des en-têtes de pages
-\RequirePackage{lastpage} % Pour obtenir le numéro de la dernière page
 \RequirePackage{fancyhdr} % Pour la personnalisation des en-têtes et pieds de page
 \pagestyle{fancy} % Utilise le style fancy pour les en-têtes et pieds de page
 \fancyhf{} % Efface les en-têtes et pieds de page existants
@@ -171,7 +169,7 @@
     \fancyhead[RO]{\def\\{,\space}\footnotesize\itshape\titrecourantauteur}
     \fancyhead[LE]{\footnotesize\itshape\titrecourantarticle}
     \fancyfoot[RO,LE]{\thepage} % Numérotation des pages en chiffres arabes
-    \fancyfoot[RE,LO]{\scriptsize\itshape Revue économique -- vol. \volumetitrecourant, \no \numerotitrecourant, \lowercase{\moisanneetitrecourant}, p. \pageref{debutarticle-\thenumeroarticle}-\pageref{LastPage}}
+    \fancyfoot[RE,LO]{\scriptsize\itshape Revue économique -- vol. \volumetitrecourant, \no \numerotitrecourant, \lowercase{\moisanneetitrecourant}, p. \pageref{debutarticle-\thenumeroarticle}-\pageref{finarticle-\thenumeroarticle}}
 }
 % Les sections sont numérotées jusqu'au niveau 2
 \setcounter{secnumdepth}{2}
@@ -402,18 +400,30 @@
     \titleformat{\section}[block] 
     {\normalfont\fontsize{12}{14}\selectfont\rmfamily\scshape\centering}{\thesection.}{1em}{}
     \titlespacing*{\section}{0pt}{5mm}{5mm}
-    \renewcommand{\thefigure}{A\arabic{figure}}
-    \renewcommand{\thetable}{A\arabic{table}}
+    \renewcommand{\thefigure}{A\Roman{figure}}
+    \renewcommand{\thetable}{A\Roman{table}}
     % Redéfinir la numérotation des compteurs
     \renewcommand{\thesection}{\Roman{section}}
     \renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
-    \renewcommand{\theequation}{A\arabic{equation}}
+    \renewcommand{\theequation}{A\Roman{equation}}
     \setcounter{secnumdepth}{2}
 }
 \AtEndEnvironment{appendices}{
     \renewcommand{\thefigure}{\arabic{figure}}
     \renewcommand{\thetable}{\arabic{table}}
     \setcounter{secnumdepth}{2}
+}
+\let\onlineappendices\appendices
+\let\endonlineappendices\endappendices
+\renewcommand{\onlineappendices}{%
+  \renewcommand{\thefigure}{AL\Roman{figure}}%
+  \renewcommand{\thetable}{AL\Roman{table}}%
+  \renewcommand{\theequation}{AL\Roman{equation}}%
+  \renewcommand{\thesection}{AL\Roman{section}}%
+    % Définition des titres de section de niveau 1 dans les annexes
+    \titleformat{\section}[block] 
+    {\normalfont\fontsize{12}{14}\selectfont\rmfamily\scshape\centering}{\thesection.}{1em}{}
+    \titlespacing*{\section}{0pt}{5mm}{5mm}
 }
 
 % Commandes pour la définition des auteurs des articles.
@@ -695,7 +705,6 @@
 \AtBeginEnvironment{tblr}{\tabletextsize}
 \AtBeginEnvironment{longtblr}{\tabletextsize}
 \AtBeginEnvironment{talltblr}{\tabletextsize}
-
 \SetTblrStyle{caption-text}{font = \normalsize\itshape}
 \SetTblrStyle{caption-tag}{font = \normalsize\scshape}
 \newcolumntype{D}[1]{>{\raggedleft\arraybackslash}p{#1}}
@@ -877,7 +886,7 @@
     \end{tcolorbox}%
     \par%
   }
-\newcommand{\assumptionname}{\iflanguage{english}{Assumption}{Hypothèse}}
+
 \newcounter{assumption}[chapter] % Définir le compteur "assumption" et le réinitialiser à chaque nouveau chapitre
 \newenvironment{assumption}
   {%
@@ -895,7 +904,7 @@
       overlay={%
         \draw[line width=1pt] ([yshift=2.5mm]frame.south west) -- ([yshift=-2.5mm]frame.north west); % Filet vertical à gauche
       },
-      before upper={\textsc{\assumptionname{} \theassumption.}\quad\itshape}, % Mise en forme du titre
+      before upper={\textsc{Hypothèse \theassumption.}\quad\itshape}, % Mise en forme du titre
     ]
   }
   {%
@@ -903,7 +912,6 @@
     \par%
   }
 
-\newcommand{\theoremname}{\iflanguage{english}{Theorem}{Théorème}}
 \newcounter{theoreme}[chapter] % Définir le compteur "theoreme" et le réinitialiser à chaque nouveau chapitre
 \newenvironment{theoreme}
   {%
@@ -921,7 +929,7 @@
       overlay={%
         \draw[line width=1pt] ([yshift=2.5mm]frame.south west) -- ([yshift=-2.5mm]frame.north west); % Filet vertical à gauche
       },
-      before upper={\textsc{\theoremname{} \thetheoreme.}\quad\itshape}, % Mise en forme du titre
+      before upper={\textsc{Théorème \thetheoreme.}\quad\itshape}, % Mise en forme du titre
     ]
   }
   {%
@@ -958,7 +966,7 @@
 \newcommand{\remerciementsENG}[1]{\extrafootertext{\selectlanguage{english}Acknowledgements : #1}}
 \newcommand{\dataset}[1]{\extrafootertext{%
     \iflanguage{french}%
-         {Vous pouvez retrouver cet article en ligne à l'adresse suivante : #1. Le dossier de réplication se trouve sous l'onglet « Contenus externes ».}%
+        {Vous pouvez retrouver cet article en ligne à l'adresse suivante : #1. Le dossier de réplication se trouve sous l'onglet « Contenus externes ».}%
         {This article can be found online at the following address: #1. The replication package is available in tab « Contenus externes ».}%
     }
 }
@@ -969,7 +977,7 @@
         {Cet article comporte une annexe en ligne consultable depuis la page de l'article sur \textit{Cairn.info} : #1.}%
         {An online appendix is available for this article. You can access it from \textit{Cairn.info}: #1.}%
     }
-}
+    }
 
 \newcommand{\UseofAI}[1]{\extrafootertext{%
     \iflanguage{french}%
